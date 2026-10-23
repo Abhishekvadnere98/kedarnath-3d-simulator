@@ -22,7 +22,7 @@ _Last updated: 2026-10-23_
 - **Main focus: temple(s) and the 3D city (Kedarnath town)**, not the human. The human rework continues in a background agent because the user's asset brief lists it.
 - **Asset brief:** every major object becomes a separate reusable model exported as a real `.glb` under `public/models/<category>/<lowercase-name>.glb`, loaded at runtime via `useGLTF` with the procedural component as fallback when a file is missing or fails. No fake GLBs, no external URLs. Export runs three's GLTFExporter in headless Chrome (no Blender needed); instanced meshes are baked to plain meshes. Order: temple -> human -> Nandi -> mountains -> trees/vegetation -> courtyard props; city added by the user. Work incrementally, validating each in the scene.
 - **Trees:** Kedarnath (3,583 m) is above the treeline and the reference photo has no trees, so pines go down-valley (south slopes); only alpine grass, shrubs and flowers near the temple.
-- **Docs:** `docs/models/<name>.md` per model, `docs/systems/*.md`, `docs/MODULES.md` index, `docs/VALIDATION.md` (user wrote "violation.md"; interpreted as the validation report + deviations from the real temple).
+- **Docs:** `docs/models/<name>.md` per model, `docs/systems/*.md`, `docs/MODULES.md` index, `docs/VALIDATION.md` (asset/validation report), **`docs/VIOLATIONS.md` (architecture issues)** and **`docs/BUGS.md` (defects)**, kept separate at the owner's request. Future plans: `docs/ROADMAP.md`.
 - **Libraries added:** @react-three/uikit (in-world 3D UI), @react-three/postprocessing + postprocessing (SMAA, N8AO, bloom, vignette), motion (DOM UI animation), leva (dev-only tuning).
 
 ## Pending (in order)
