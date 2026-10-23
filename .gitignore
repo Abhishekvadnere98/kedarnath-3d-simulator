@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+.DS_Store
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Local-only Claude Code permissions
+.claude/settings.local.json

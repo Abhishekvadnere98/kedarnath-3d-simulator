@@ -1,0 +1,756 @@
+/*
+ * Global styles.
+ *
+ * The interface stays out of the way: the 3D view owns the screen, and the UI
+ * is a thin layer of translucent panels over it. Everything is tuned for
+ * legibility against a bright, high-contrast scene - snowfields and pale
+ * flagstone - so panels are dark, text is near-white, and the single accent is
+ * the warm gold of the kalash.
+ *
+ * No web fonts: the experience is fully offline, and a font request that fails
+ * would reflow the whole interface.
+ */
+
+:root {
+  --ink: #070b11;
+  --ink-soft: #0e151f;
+  --panel: rgba(10, 16, 24, 0.82);
+  --panel-solid: #0d141d;
+  --edge: rgba(216, 229, 244, 0.14);
+  --edge-strong: rgba(216, 229, 244, 0.28);
+  --text: #eaf1f9;
+  --text-dim: #9fb0c4;
+  --text-faint: #6b7d93;
+  --gold: #d9a441;
+  --gold-soft: #f0cf8a;
+  --saffron: #ff8a1f;
+
+  --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --radius: 10px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas {
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ *
+ * Layout shell
+ * ------------------------------------------------------------------ */
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Every overlay is click-through by default; interactive children opt back in. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.overlay--blocking {
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Typography
+ * ------------------------------------------------------------------ */
+
+.display-title {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Start screen
+ * ------------------------------------------------------------------ */
+
+.start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(126, 170, 214, 0.22) 0%, rgba(7, 11, 17, 0) 58%),
+    linear-gradient(180deg, #1b2b3e 0%, #0d1620 46%, #070b11 100%);
+  pointer-events: auto;
+  animation: fade-in 500ms ease both;
+}
+
+/* A suggestion of a ridgeline behind the title. Pure CSS - no image asset. */
+.start__ridge {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 160%;
+  height: 52%;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(180deg, rgba(232, 240, 250, 0.1) 0%, rgba(232, 240, 250, 0) 70%),
+    conic-gradient(from 180deg at 22% 100%, transparent 0deg 62deg, rgba(150, 174, 200, 0.16) 62deg 80deg, transparent 80deg),
+    conic-gradient(from 180deg at 52% 100%, transparent 0deg 68deg, rgba(174, 196, 219, 0.2) 68deg 86deg, transparent 86deg),
+    conic-gradient(from 180deg at 80% 100%, transparent 0deg 64deg, rgba(140, 165, 192, 0.14) 64deg 84deg, transparent 84deg);
+  filter: blur(0.4px);
+  pointer-events: none;
+}
+
+.start__content {
+  position: relative;
+  text-align: center;
+  padding: 0 24px;
+  max-width: 680px;
+}
+
+.start__title {
+  font-size: clamp(38px, 8vw, 86px);
+  line-height: 1;
+  color: var(--text);
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.6);
+}
+
+.start__rule {
+  width: 78px;
+  height: 1px;
+  margin: 26px auto;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.start__subtitle {
+  font-family: var(--display);
+  font-size: clamp(15px, 2.4vw, 20px);
+  font-style: italic;
+  color: var(--text-dim);
+  margin: 0 0 40px;
+}
+
+.start__note {
+  margin-top: 30px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------------ *
+ * Buttons
+ * ------------------------------------------------------------------ */
+
+.button {
+  appearance: none;
+  border: 1px solid var(--edge-strong);
+  background: rgba(14, 21, 31, 0.7);
+  color: var(--text);
+  padding: 13px 30px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.button:hover {
+  background: rgba(24, 34, 48, 0.85);
+  border-color: var(--gold);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button--primary {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(217, 164, 65, 0.22), rgba(217, 164, 65, 0.08));
+  color: var(--gold-soft);
+  font-size: 14px;
+  padding: 16px 44px;
+}
+
+.button--primary:hover {
+  background: linear-gradient(180deg, rgba(217, 164, 65, 0.34), rgba(217, 164, 65, 0.14));
+}
+
+.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.button--ghost:hover {
+  color: var(--text);
+  border-color: var(--edge);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.button--icon {
+  padding: 9px 12px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+/* ------------------------------------------------------------------ *
+ * Loading
+ * ------------------------------------------------------------------ */
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #121d29 0%, #070b11 100%);
+  pointer-events: auto;
+  transition: opacity 650ms ease;
+}
+
+.loading--out {
+  opacity: 0;
+}
+
+.loading__inner {
+  width: min(420px, 82vw);
+  text-align: center;
+}
+
+.loading__title {
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  color: var(--text-dim);
+}
+
+.loading__bar {
+  margin: 26px 0 14px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loading__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  transition: width 220ms ease;
+}
+
+.loading__step {
+  font-size: 12px;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+  min-height: 18px;
+}
+
+/* ------------------------------------------------------------------ *
+ * HUD
+ * ------------------------------------------------------------------ */
+
+.hud__location {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  animation: fade-in 800ms ease both;
+}
+
+.hud__location-name {
+  font-family: var(--display);
+  font-size: 17px;
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+
+.hud__location-sub {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 3px 0 0;
+}
+
+.hud__actions {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud__prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px 11px 13px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  backdrop-filter: blur(9px);
+  box-shadow: var(--shadow);
+  animation: prompt-in 260ms ease both;
+  white-space: nowrap;
+}
+
+.hud__key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--edge-strong);
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.hud__prompt-label {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.hud__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  text-align: center;
+  padding: 18px 26px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  backdrop-filter: blur(9px);
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  animation: fade-in 400ms ease both;
+}
+
+/* ------------------------------------------------------------------ *
+ * Controls guide
+ * ------------------------------------------------------------------ */
+
+.controls {
+  position: absolute;
+  left: 24px;
+  bottom: 22px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  backdrop-filter: blur(9px);
+  font-size: 12px;
+  min-width: 186px;
+  pointer-events: auto;
+  transition: opacity 300ms ease;
+}
+
+.controls--collapsed {
+  opacity: 0.55;
+}
+
+.controls__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.controls__rows {
+  display: grid;
+  gap: 7px;
+}
+
+.controls__row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-dim);
+}
+
+.controls__keys {
+  display: flex;
+  gap: 3px;
+}
+
+.controls__toggle {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.controls__toggle:hover {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ *
+ * Panels (info, pause)
+ * ------------------------------------------------------------------ */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 11, 0.62);
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
+  animation: fade-in 220ms ease both;
+  padding: 24px;
+}
+
+.panel {
+  width: min(620px, 100%);
+  max-height: min(82vh, 760px);
+  overflow-y: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  animation: panel-in 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.panel__head {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.panel__title {
+  font-size: 26px;
+  letter-spacing: 0.1em;
+  margin: 6px 0 0;
+}
+
+.panel__body {
+  padding: 24px 32px 28px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-dim);
+}
+
+.panel__body p {
+  margin: 0 0 16px;
+}
+
+.panel__body p:last-child {
+  margin-bottom: 0;
+}
+
+.panel__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 22px 0;
+  background: var(--edge);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.panel__fact {
+  background: var(--panel-solid);
+  padding: 13px 15px;
+}
+
+.panel__fact dt {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0 0 5px;
+}
+
+.panel__fact dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+  font-family: var(--display);
+}
+
+.panel__note {
+  margin-top: 22px;
+  padding: 13px 15px;
+  border-left: 2px solid var(--gold);
+  background: rgba(217, 164, 65, 0.07);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+
+.panel__foot {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding: 18px 32px 24px;
+  border-top: 1px solid var(--edge);
+}
+
+/* Pause menu is narrower and centred. */
+.pause {
+  width: min(380px, 100%);
+  text-align: center;
+  padding: 34px 32px 30px;
+}
+
+.pause__actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 26px;
+}
+
+.pause__settings {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--edge);
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+
+.setting__label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin: 0 0 8px;
+}
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+.segmented button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[data-active='true'] {
+  background: rgba(217, 164, 65, 0.18);
+  color: var(--gold-soft);
+}
+
+/* ------------------------------------------------------------------ *
+ * Darshan mode
+ * ------------------------------------------------------------------ */
+
+.darshan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: fade-in 900ms ease both;
+}
+
+/* Letterbox bars mark the handover to a scripted camera. */
+.darshan__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8vh;
+  background: #05080c;
+}
+
+.darshan__bar--top {
+  top: 0;
+}
+
+.darshan__bar--bottom {
+  bottom: 0;
+}
+
+.darshan__caption {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.darshan__caption h3 {
+  font-family: var(--display);
+  font-size: 20px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.darshan__caption p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.darshan__exit {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4vh;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Fatal error
+ * ------------------------------------------------------------------ */
+
+.fatal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  pointer-events: auto;
+  padding: 32px;
+}
+
+.fatal__inner {
+  max-width: 440px;
+  text-align: center;
+}
+
+.fatal__inner h2 {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  margin: 0 0 14px;
+}
+
+.fatal__inner p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  margin: 0 0 10px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Animation
+ * ------------------------------------------------------------------ */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    display: none;
+  }
+
+  .hud__location {
+    top: 16px;
+    left: 16px;
+  }
+}
