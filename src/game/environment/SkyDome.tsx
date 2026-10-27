@@ -1,18 +1,27 @@
 /**
- * Sky, image-based lighting and high cloud.
+ * Sky, image-based lighting and cloud.
  *
  * Three jobs, all deliberately dependency-free:
  *
  * 1. **Visible sky** - drei's atmospheric `Sky`, which is a shader, not an
- *    asset, so nothing is fetched at runtime.
+ *    asset, so nothing is fetched at runtime. Tuned low-turbidity and
+ *    high-rayleigh for the deep blue of thin air at 3,500 m.
  * 2. **Environment lighting** - a procedurally painted equirectangular
- *    gradient run through `PMREMGenerator` and assigned to `scene.environment`.
- *    Without an environment map, PBR metals (the kalash, the bells) render
- *    nearly black no matter how bright the sun is. The usual fix is to
+ *    gradient run through `PMREMGenerator` and assigned to
+ *    `scene.environment`. Without it, PBR metals (the kalash, the bells)
+ *    render nearly black however bright the sun is. The usual fix is to
  *    download an HDRI; generating one locally keeps the build offline and
  *    costs a few milliseconds once.
- * 3. **Cloud banks** - soft billboards drifting below the peaks, which give
- *    the mountains a sense of scale that bare geometry cannot.
+ * 3. **Cloud** - two sprite layers. Low banks of valley mist that settle
+ *    between the near ridges, and cumulus riding at the height of the
+ *    massif. Both matter for scale: bare mountain geometry with clear air
+ *    above it reads as a model, and the mist is what tells the eye the
+ *    ridges are kilometres apart rather than metres.
+ *
+ * The sky box is smaller than the terrain on purpose. It is drawn with
+ * `depthWrite: false`, so the mountains occlude it wherever they stand and
+ * it fills whatever is left - which means its size only has to keep it
+ * inside the camera's far plane, not outside the world.
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { Sky } from '@react-three/drei'
@@ -27,15 +36,16 @@ export function SkyDome() {
   return (
     <>
       <Sky
-        distance={4500}
+        distance={9000}
         sunPosition={[SUN.x, SUN.y, SUN.z]}
-        turbidity={3.4}
-        rayleigh={1.1}
-        mieCoefficient={0.004}
-        mieDirectionalG={0.82}
+        turbidity={2.2}
+        rayleigh={2.4}
+        mieCoefficient={0.0032}
+        mieDirectionalG={0.8}
       />
       <EnvironmentLighting />
-      <CloudBank />
+      <ValleyMist />
+      <Cumulus />
     </>
   )
 }
@@ -83,19 +93,19 @@ function createSkyEquirectTexture(): THREE.Texture {
 
   const image = ctx.createImageData(width, height)
 
-  // Direction of the sun in equirect coordinates.
   const sunU = (Math.atan2(SUN.z, SUN.x) / (Math.PI * 2) + 0.5) % 1
   const sunV = Math.acos(THREE.MathUtils.clamp(SUN.y, -1, 1)) / Math.PI
 
-  const zenith = new THREE.Color('#2f6cc4')
-  const horizon = new THREE.Color('#dce9f3')
-  const groundNear = new THREE.Color('#8e8778')
-  const groundFar = new THREE.Color('#4a4740')
+  const zenith = new THREE.Color('#2a63bd')
+  const horizon = new THREE.Color('#d8e7f4')
+  // The ground half is mostly snow and pale rock here, so it bounces more
+  // light back up than a lowland environment would.
+  const groundNear = new THREE.Color('#9e9c93')
+  const groundFar = new THREE.Color('#5d5a53')
   const color = new THREE.Color()
 
   for (let y = 0; y < height; y++) {
     const v = y / (height - 1)
-    // v = 0 at the zenith, 1 at the nadir.
     for (let x = 0; x < width; x++) {
       const u = x / width
 
@@ -107,7 +117,6 @@ function createSkyEquirectTexture(): THREE.Texture {
         color.copy(groundNear).lerp(groundFar, t)
       }
 
-      // Soft solar disc and surrounding glow.
       let du = Math.abs(u - sunU)
       if (du > 0.5) du = 1 - du
       const dv = v - sunV
@@ -132,55 +141,77 @@ function createSkyEquirectTexture(): THREE.Texture {
 }
 
 /* ------------------------------------------------------------------ *
- * Clouds
+ * Cloud
  * ------------------------------------------------------------------ */
 
 interface Puff {
   position: THREE.Vector3
-  scale: number
-  opacity: number
+  width: number
+  height: number
   drift: number
 }
 
+interface CloudLayerSpec {
+  name: string
+  count: number
+  radiusMin: number
+  radiusMax: number
+  heightMin: number
+  heightMax: number
+  widthMin: number
+  widthMax: number
+  /** Vertical squash: low banks are far flatter than cumulus. */
+  flatten: number
+  opacity: number
+  tint: string
+  driftSpeed: number
+  /** Puffs past this distance from the centre wrap round to the far side. */
+  wrap: number
+  seed: number
+  softness: number
+}
+
 /**
- * Billboarded cloud puffs banked against the mountains. Sprites rather than
- * volumetrics: at this distance the player cannot tell, and the cost is a
- * single transparent draw per puff.
+ * Billboarded puffs. Sprites rather than volumetrics: at these distances the
+ * player cannot tell the difference, and each puff costs one transparent
+ * quad instead of a raymarch.
  */
-function CloudBank() {
-  const texture = useMemo(() => createPuffTexture(), [])
+function CloudLayer({ spec }: { spec: CloudLayerSpec }) {
+  const texture = useMemo(() => createPuffTexture(spec.seed, spec.softness), [spec.seed, spec.softness])
   const material = useMemo(
     () =>
       new THREE.SpriteMaterial({
         map: texture,
         transparent: true,
         depthWrite: false,
-        opacity: 0.8,
+        opacity: spec.opacity,
         fog: true,
-        color: '#ffffff',
+        color: spec.tint,
       }),
-    [texture],
+    [texture, spec.opacity, spec.tint],
   )
 
   const puffs = useMemo<Puff[]>(() => {
-    const rng = createRng(4242)
+    const rng = createRng(spec.seed)
     const list: Puff[] = []
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < spec.count; i++) {
       const angle = rng() * Math.PI * 2
-      const radius = range(rng, 260, 760)
+      // sqrt keeps the areal density even instead of crowding the centre.
+      const radius = Math.sqrt(range(rng, (spec.radiusMin / spec.radiusMax) ** 2, 1)) * spec.radiusMax
+      const width = range(rng, spec.widthMin, spec.widthMax)
       list.push({
         position: new THREE.Vector3(
           Math.cos(angle) * radius,
-          range(rng, 95, 290),
+          range(rng, spec.heightMin, spec.heightMax),
           Math.sin(angle) * radius,
         ),
-        scale: range(rng, 150, 420),
-        opacity: range(rng, 0.3, 0.72),
-        drift: range(rng, 0.4, 1.4) * (rng() > 0.5 ? 1 : -1),
+        width,
+        height: width * spec.flatten * range(rng, 0.8, 1.25),
+        drift: range(rng, 0.5, 1.5) * spec.driftSpeed * (rng() > 0.5 ? 1 : -1),
       })
     }
     return list
-  }, [])
+  }, [spec])
 
   const group = useRef<THREE.Group>(null)
 
@@ -195,27 +226,26 @@ function CloudBank() {
   useFrame((_, delta) => {
     const container = group.current
     if (!container) return
+    const step = Math.min(delta, 1 / 20)
     for (let i = 0; i < container.children.length; i++) {
       const child = container.children[i]
       // Slow lateral drift keeps the skyline from feeling frozen.
-      child.position.x += puffs[i].drift * delta * 0.9
-      if (child.position.x > 900) child.position.x = -900
-      if (child.position.x < -900) child.position.x = 900
+      child.position.x += puffs[i].drift * step
+      if (child.position.x > spec.wrap) child.position.x = -spec.wrap
+      if (child.position.x < -spec.wrap) child.position.x = spec.wrap
     }
   })
 
   const [cx, , cz] = WORLD.courtyard.center
 
   return (
-    <group ref={group} position={[cx, 0, cz]} name="clouds">
+    <group ref={group} position={[cx, 0, cz]} name={spec.name}>
       {puffs.map((puff, index) => (
         <sprite
           key={index}
           position={puff.position}
-          scale={[puff.scale, puff.scale * 0.42, 1]}
+          scale={[puff.width, puff.height, 1]}
           material={material}
-          // Sprites share one material, so per-puff opacity is faked through
-          // scale and overlap rather than material state.
           renderOrder={-10 + index * 0.01}
         />
       ))}
@@ -223,8 +253,73 @@ function CloudBank() {
   )
 }
 
-/** A soft, lumpy alpha blob - one cloud puff. */
-function createPuffTexture(): THREE.Texture {
+/**
+ * Mist lying in the folds between the near and mid ridges. Wide, very flat
+ * and faint - it should look like air, not like cotton wool.
+ */
+function ValleyMist() {
+  const spec = useMemo<CloudLayerSpec>(
+    () => ({
+      name: 'valley-mist',
+      // Few, faint and far. An earlier pass had these wide, close and at
+      // half opacity, and they quietly greyed out the entire landscape -
+      // the mountains looked washed out when the real cause was a wall of
+      // sprites hanging in front of them.
+      count: 9,
+      radiusMin: 1100,
+      radiusMax: 3400,
+      heightMin: 60,
+      heightMax: 280,
+      widthMin: 700,
+      widthMax: 1900,
+      flatten: 0.09,
+      opacity: 0.13,
+      tint: '#eef4fb',
+      driftSpeed: 2.2,
+      wrap: 3000,
+      seed: 4242,
+      softness: 0.85,
+    }),
+    [],
+  )
+  return <CloudLayer spec={spec} />
+}
+
+/** Cumulus riding at the height of the massif's shoulders. */
+function Cumulus() {
+  const spec = useMemo<CloudLayerSpec>(
+    () => ({
+      name: 'cumulus',
+      count: 14,
+      radiusMin: 2000,
+      radiusMax: 5600,
+      // Above the massif's crest, so they read as sky rather than as a haze
+      // layer sitting on the rock.
+      heightMin: 1700,
+      heightMax: 3200,
+      widthMin: 700,
+      widthMax: 1700,
+      flatten: 0.4,
+      opacity: 0.5,
+      tint: '#ffffff',
+      driftSpeed: 5,
+      wrap: 6000,
+      seed: 991,
+      softness: 0.5,
+    }),
+    [],
+  )
+  return <CloudLayer spec={spec} />
+}
+
+/**
+ * A soft, lumpy alpha blob.
+ *
+ * Several overlapping radial gradients rather than one, because a single
+ * gradient reads as a smoke ring; the cluster gives a cumulus-like edge.
+ * `softness` raises the falloff for mist and sharpens it for cumulus.
+ */
+function createPuffTexture(seed: number, softness: number): THREE.Texture {
   const size = 128
   const canvas = document.createElement('canvas')
   canvas.width = size
@@ -233,16 +328,15 @@ function createPuffTexture(): THREE.Texture {
   if (!ctx) return new THREE.Texture()
 
   ctx.clearRect(0, 0, size, size)
-  const rng = createRng(77)
-  // Several overlapping radial gradients read as a cumulus edge; a single
-  // gradient looks like a smoke ring.
-  for (let i = 0; i < 9; i++) {
-    const cx = range(rng, size * 0.28, size * 0.72)
-    const cy = range(rng, size * 0.4, size * 0.62)
-    const r = range(rng, size * 0.16, size * 0.3)
+  const rng = createRng(seed)
+  const core = 0.5 * (1 - softness * 0.45)
+  for (let i = 0; i < 10; i++) {
+    const cx = range(rng, size * 0.26, size * 0.74)
+    const cy = range(rng, size * 0.38, size * 0.64)
+    const r = range(rng, size * 0.15, size * 0.32)
     const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
-    gradient.addColorStop(0, 'rgba(255,255,255,0.5)')
-    gradient.addColorStop(0.55, 'rgba(255,255,255,0.22)')
+    gradient.addColorStop(0, `rgba(255,255,255,${core.toFixed(3)})`)
+    gradient.addColorStop(0.55, `rgba(255,255,255,${(core * 0.45).toFixed(3)})`)
     gradient.addColorStop(1, 'rgba(255,255,255,0)')
     ctx.fillStyle = gradient
     ctx.beginPath()

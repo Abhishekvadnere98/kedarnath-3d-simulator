@@ -2,18 +2,20 @@
 
 Living record of progress and decisions. Newest entries at the top of each section. Update this file whenever a task finishes or a decision changes - it exists so that nothing depends on chat history.
 
-_Last updated: 2026-10-23_
+_Last updated: 2026-10-28_
+
+> **Stopping point:** see [`PENDING.md`](PENDING.md) for exactly where the mountain rework left off and what to pick up next.
 
 ## Current phase
 
 **Phase 1: temple + courtyard + playable character.** No town, trails or wider region yet (by the original brief).
 
-## State at end of session (2026-10-23)
+## State at end of session (2026-10-28)
 
 1. **Temple rework: code complete, NOT yet visually verified.** New massing per the references: porch -> hall with low gable and stone pediment (torana arch + carved head) -> tall curvilinear shikhara with sukanasa niche, pillared chhatri and gold kalash. Files: `src/game/models/temple/` (`TempleBase`, `TemplePorch`, `TempleHall`, `TempleRoof`, `TempleShikhara`, `TempleDetails`, `TempleColliders`). `tsc -b` and `vite build` pass. **First thing next session:** run the dev server and the screenshot harness, then fix proportions/lighting from what the shots show.
 2. **Module restructure: started.** `src/game/temple` moved to `src/game/models/temple`. `environment/` and `character/` have not been moved yet.
 3. **Human rework: not started in code.** A background agent was briefed (requirements are in `docs/ROADMAP.md`) but was stopped at session end before writing files. `src/game/character/CharacterModel.tsx` is still the original model.
-4. **Environment changes made but unverified:** new config for sky/fog/lighting/camera far plane, meadow ground texture, rectangular paving, brighter materials. Mountains still use the old ring generator (rebuild pending).
+4. **Environment: rebuilt and verified by screenshot.** One continuous valley height field out to 8.2 km, layered ridges, snow massif to the north, valley opening south, alpine meadow, conifers down-valley, exponential fog for aerial perspective, two thinned cloud layers. Four bugs found and fixed - see `BUGS.md` B-F8 to B-F14. Remaining polish is in `PENDING.md`.
 5. **Libraries installed but not yet used:** @react-three/uikit, @react-three/postprocessing, postprocessing, motion, leva.
 6. Reference images renamed to `public/reference_images/temple-3d-render.jpg` and `approach-path-photo.jpg` (original names exceeded the Windows path limit for git).
 

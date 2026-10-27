@@ -25,10 +25,14 @@ export const WORLD = {
     sizeZ: 70,
   },
 
-  /** Rocky apron beyond the paving; the player is fenced in before this ends. */
+  /**
+   * The landscape's own dimensions live with the terrain model, in
+   * `models/terrain/valleyHeight.ts` - the height field, its radius and its
+   * resolution bands belong together. Only the skyline distance is repeated
+   * here, because the camera's far plane has to clear it.
+   */
   terrain: {
-    size: 420,
-    segments: 180,
+    skylineRadius: 8200,
   },
 
   /** Soft boundary - the controller refuses to push past this radius. */
@@ -61,8 +65,8 @@ export const WORLD = {
   camera: {
     fov: 55,
     near: 0.1,
-    /** Far enough to reach the head of the valley, several kilometres out. */
-    far: 12000,
+    /** Clears the 8.2 km skyline with room for the massif's height. */
+    far: 13000,
     /** Orbit distance from the character. */
     distance: 6.2,
     minDistance: 2.4,
@@ -103,15 +107,20 @@ export const WORLD = {
   },
 
   /**
-   * Linear fog tuned for aerial perspective, not concealment. The near plane
-   * is beyond the courtyard so play is never hazy; the far plane is past the
-   * valley head, so the massif washes out a little with distance - enough to
-   * read as kilometres away - without dissolving into the sky.
+   * Exponential-squared fog, for aerial perspective rather than concealment.
+   *
+   * Linear fog could not do this job: tuned to haze the 4 km massif it also
+   * fogged the courtyard, and tuned to leave the courtyard clear it left the
+   * furthest ridge as saturated as the nearest. The squared falloff is close
+   * to how real atmosphere scatters - negligible up close, strong at range.
+   *
+   * At this density: ~1% haze at 700 m, 19% at the massif (4.2 km), 55% at
+   * the skyline (8.2 km). Pushed down from 0.00016, which combined with the
+   * baked haze in the terrain palette to wash the snowfields flat grey.
    */
   fog: {
-    color: '#b3cbe2',
-    near: 300,
-    far: 11000,
+    color: '#bcd3e8',
+    density: 0.0001,
   },
 } as const
 

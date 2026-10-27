@@ -176,29 +176,50 @@ export const rockMaterial = memo(() =>
   ),
 )
 
-/** Alpine meadow around the courtyard. */
-export const groundMaterial = memo(() =>
+/**
+ * The alpine meadow the courtyard sits in.
+ *
+ * Tiling is driven by the terrain's world-space UVs rather than by a texture
+ * `repeat`, so one tile is a fixed number of metres however the mesh is
+ * shaped. `vertexColors` carries the turf-to-scree-to-soil variation painted
+ * by `terrainPalette`; anything else drawn with this material therefore
+ * needs a colour attribute of its own.
+ */
+export const meadowMaterial = memo(() =>
   track(
     applySet(
       new THREE.MeshStandardMaterial({
         color: '#ffffff',
         roughness: 1,
         metalness: 0,
-        envMapIntensity: 0.4,
+        vertexColors: true,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        envMapIntensity: 0.45,
       }),
-      tiled(getGroundTextures(), 70),
+      tiled(getGroundTextures(), 1),
     ),
   ),
 )
 
-/** Distant terrain: vertex-coloured meadow/rock/snow, no texture at that range. */
-export const mountainMaterial = memo(() =>
+/**
+ * The mountains beyond the meadow.
+ *
+ * Vertex colour only - no texture map. An earlier version tiled the rock
+ * texture using the terrain's world-space XZ UVs, which is fine on gentle
+ * ground but smears into vertical streaks on anything steep, because a
+ * planar projection has no horizontal extent to map across a cliff. Since
+ * the nearest of these surfaces is 460 m away and most are kilometres out,
+ * the texture was contributing nothing but that artefact. The altitude and
+ * snow ramp in `terrainPalette` does all the visible work.
+ */
+export const alpineRockMaterial = memo(() =>
   track(
     new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.94,
+      color: '#ffffff',
+      roughness: 0.97,
       metalness: 0,
-      envMapIntensity: 0.75,
+      vertexColors: true,
+      envMapIntensity: 0.55,
     }),
   ),
 )

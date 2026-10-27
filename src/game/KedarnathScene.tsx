@@ -12,10 +12,11 @@ import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { WORLD } from './config'
 import { KedarnathTemple } from './models/temple/KedarnathTemple'
-import { CourtyardKerb, Ground } from './environment/Ground'
+import { CourtyardKerb, GroundCollision } from './environment/Ground'
 import { TempleCourtyard } from './environment/TempleCourtyard'
-import { HimalayanMountains } from './environment/HimalayanMountains'
 import { SkyDome } from './environment/SkyDome'
+import { ValleyTerrain } from './models/terrain/ValleyTerrain'
+import { AlpineVegetation } from './models/vegetation/AlpineVegetation'
 import { Rocks } from './environment/Rocks'
 import { Props } from './environment/Props'
 import { Lighting } from './environment/Lighting'
@@ -92,7 +93,7 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
         // the gold finial to flat white the moment the sun reaches them.
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = WORLD.lighting.exposure
-        scene.fog = new THREE.Fog(WORLD.fog.color, WORLD.fog.near, WORLD.fog.far)
+        scene.fog = new THREE.FogExp2(WORLD.fog.color, WORLD.fog.density)
         const [lx, ly, lz] = WORLD.establishingShot.lookAt
         camera.lookAt(lx, ly, lz)
         exposeForTesting('three', { gl, scene, camera })
@@ -113,7 +114,7 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
         >
           <KedarnathTemple position={[0, 0, 0]} />
 
-          <Ground settings={settings} />
+          <GroundCollision />
           <CourtyardKerb />
           <TempleCourtyard />
           <Rocks settings={settings} />
@@ -123,8 +124,11 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
           <InteractionSystem runtimeRef={runtimeRef} active={playerActive} />
         </Physics>
 
-        {/* Outside Physics: the mountains are scenery, with no colliders. */}
-        <HimalayanMountains settings={settings} />
+        {/* Outside Physics: scenery beyond the fence, with no colliders.
+            The terrain is flat everywhere the player can reach, so the flat
+            floor collider inside Physics already covers them. */}
+        <ValleyTerrain settings={settings} />
+        <AlpineVegetation settings={settings} />
 
         <CameraDirector runtimeRef={runtimeRef} mode={cameraMode} onIntroComplete={handleIntroComplete} />
         {onReady && <SceneReady onReady={onReady} />}
