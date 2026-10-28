@@ -12,11 +12,13 @@ import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { WORLD } from './config'
 import { KedarnathTemple } from './models/temple/KedarnathTemple'
-import { CourtyardKerb, GroundCollision } from './environment/Ground'
+import { CourtyardKerb } from './environment/Ground'
 import { TempleCourtyard } from './environment/TempleCourtyard'
 import { SkyDome } from './environment/SkyDome'
 import { ValleyTerrain } from './models/terrain/ValleyTerrain'
 import { AlpineVegetation } from './models/vegetation/AlpineVegetation'
+import { TerrainCollision } from './models/terrain/TerrainCollision'
+import { River } from './models/river/River'
 import { Rocks } from './environment/Rocks'
 import { Props } from './environment/Props'
 import { Lighting } from './environment/Lighting'
@@ -114,7 +116,7 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
         >
           <KedarnathTemple position={[0, 0, 0]} />
 
-          <GroundCollision />
+          <TerrainCollision />
           <CourtyardKerb />
           <TempleCourtyard />
           <Rocks settings={settings} />
@@ -128,6 +130,7 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
             The terrain is flat everywhere the player can reach, so the flat
             floor collider inside Physics already covers them. */}
         <ValleyTerrain settings={settings} />
+        <River settings={settings} />
         <AlpineVegetation settings={settings} />
 
         <CameraDirector runtimeRef={runtimeRef} mode={cameraMode} onIntroComplete={handleIntroComplete} />

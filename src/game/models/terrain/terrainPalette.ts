@@ -26,6 +26,7 @@
 import * as THREE from 'three'
 import { fbm2, noise2 } from '@/utils/noise'
 import { VALLEY, VALLEY_CENTER } from './valleyHeight'
+import { RIVER, riverCenterX, riverHalfWidth, riverStrength } from '@/game/models/river/riverPath'
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -58,6 +59,14 @@ const PALETTE = {
   snow: [0.93, 0.95, 0.99] as RGB,
   /** Horizon haze; distant ground lifts toward this. */
   haze: [0.74, 0.81, 0.89] as RGB,
+  /**
+   * River shingle: pale grey granite gravel, as in the approach-path
+   * photograph. Turf does not grow down to the waterline - the band of
+   * washed stone either side is most of what makes a river read as a
+   * river rather than a blue stripe painted on a field.
+   */
+  shingle: [0.56, 0.55, 0.52] as RGB,
+  shingleWet: [0.40, 0.40, 0.39] as RGB,
 }
 
 export interface TerrainPaintOptions {
@@ -129,6 +138,23 @@ export function paintValleyTerrain(
     // ---- 2. Slope -----------------------------------------------------
     // Steep faces are bare, shadowed and cooler.
     base = mixRGB(base, PALETTE.rockSteep, smoothstep(0.72, 0.3, slope) * 0.85)
+
+    // ---- River shingle ------------------------------------------------
+    // Gravel replaces turf toward the water, wet and darker at the edge.
+    const riverNear = riverStrength(x, z)
+    if (riverNear > 0.01) {
+      const fromCentre = Math.abs(x - riverCenterX(z))
+      const water = riverHalfWidth(z)
+      const dry = water + RIVER.bankWidth * 1.35
+      const gravel = (1 - smoothstep(water, dry, fromCentre)) * riverNear
+      if (gravel > 0.001) {
+        const washed = 1 - smoothstep(water * 0.9, water + 3.5, fromCentre)
+        const stone = mixRGB(PALETTE.shingle, PALETTE.shingleWet, washed * 0.8)
+        // Mottle it, or a 30 m band of one grey reads as tarmac.
+        const speckle = 0.88 + mid * 0.3
+        base = mixRGB(base, [stone[0] * speckle, stone[1] * speckle, stone[2] * speckle], gravel)
+      }
+    }
 
     // Fine-grain tonal variation, stronger on rock than on turf.
     const grainStrength = y < meadowTop ? 0.1 : 0.17

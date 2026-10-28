@@ -27,6 +27,7 @@ import { WORLD } from '@/game/config'
 import type { InputManager } from '@/game/systems/InputManager'
 import { exposeForTesting } from '@/game/systems/devHandle'
 import { FRAME_PRIORITY } from '@/game/systems/framePriority'
+import { riverCenterX, riverHalfWidth, riverStrength } from '@/game/models/river/riverPath'
 import type { CharacterRuntime } from './characterRuntime'
 
 const UP = new THREE.Vector3(0, 1, 0)
@@ -120,6 +121,19 @@ export function CharacterController({ runtime, input, active }: Props) {
       const push = (distance - WORLD.playableRadius) * 6
       velocity.x -= (dx / distance) * push
       velocity.z -= (dz / distance) * push
+    }
+
+    // ---- Keep out of the water -------------------------------------
+    // There is no swimming, so the river is a boundary like any other.
+    // Pushing on the lateral offset from the centreline rather than on a
+    // fixed box means this follows the meander for free.
+    if (riverStrength(translation.x, translation.z) > 0.15) {
+      const bankOffset = riverHalfWidth(translation.z) + 2.2
+      const fromCentre = translation.x - riverCenterX(translation.z)
+      if (Math.abs(fromCentre) < bankOffset) {
+        const push = (bankOffset - Math.abs(fromCentre)) * 7
+        velocity.x += Math.sign(fromCentre || 1) * push
+      }
     }
 
     body.setLinvel({ x: velocity.x, y: velocity.y, z: velocity.z }, true)

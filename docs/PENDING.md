@@ -2,9 +2,30 @@
 
 Where the mountain rework stopped, and what to pick up next. Read this with [`STATUS.md`](STATUS.md) (overall project state), [`ROADMAP.md`](ROADMAP.md) (longer plan) and [`BUGS.md`](BUGS.md).
 
-_Session closed: 2026-10-28. Branch: `abhishek/fix/mountains`._
+_Updated: 2026-10-29. Branch: `abhishek/fix/mountains`._
 
 ---
+
+## Latest: the river is in
+
+The Mandakini runs past the temple on the west, the player can walk out
+to its bank, and the valley is now genuinely a valley rather than a bowl.
+Full write-up and the two design traps it hit in
+[`feature/river.md`](feature/river.md).
+
+Three things changed that reach beyond the river and are worth knowing:
+
+- **`models/terrain/valleyProfile.ts`** now owns the smooth valley floor.
+  The height field builds on it and the river cuts down to it. The town
+  should use it too.
+- **The playable radius went from 52 m to 118 m**, so the flat box floor
+  was replaced by a real terrain trimesh in
+  `models/terrain/TerrainCollision.tsx`.
+- **The west balustrade has a gate** at z = 10, otherwise the wider radius
+  bought nothing.
+
+**Next feature: the town** - see [`feature/town.md`](feature/town.md).
+Rough pass first: correct massing in grey boxes beats one detailed lodge.
 
 ## Where the mountains got to
 

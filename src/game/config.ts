@@ -35,8 +35,12 @@ export const WORLD = {
     skylineRadius: 8200,
   },
 
-  /** Soft boundary - the controller refuses to push past this radius. */
-  playableRadius: 52,
+  /**
+   * Soft boundary. Wide enough to walk west to the river bank and look at
+   * the water from a few metres, which is why the ground outside the
+   * courtyard now needs real collision - see models/terrain/TerrainCollision.
+   */
+  playableRadius: 118,
 
   player: {
     spawn: [4.5, 1.4, 36] as Vec3,

@@ -19,6 +19,7 @@
 import * as THREE from 'three'
 import {
   getAshlarTextures,
+  getWaterTextures,
   getClothTextures,
   getGroundTextures,
   getPavingTextures,
@@ -267,6 +268,52 @@ export const brassMaterial = memo(() =>
       metalness: 0.95,
       envMapIntensity: 1.15,
     }),
+  ),
+)
+
+/**
+ * River shingle: the washed gravel bed and banks.
+ *
+ * A material of its own rather than a tint on the terrain, because the
+ * terrain mesh cannot carry it. Its polar grid steps 16-27 m out at the
+ * river, and the shingle band is only about 20 m wide, so a vertex colour
+ * there is interpolated away to nothing.
+ */
+export const riverShingleMaterial = memo(() =>
+  track(
+    applySet(
+      new THREE.MeshStandardMaterial({
+        color: "#8f887c",
+        roughness: 1,
+        metalness: 0,
+        normalScale: new THREE.Vector2(0.9, 0.9),
+        envMapIntensity: 0.4,
+      }),
+      tiled(getRockTextures(), 1),
+    ),
+  ),
+)
+
+/**
+ * River water.
+ *
+ * Low roughness and a strong environment response, because almost everything
+ * a river looks like is the sky reflected in it. The normal map is scrolled
+ * by `RiverWater`; the texture clone belongs to this material, so nothing
+ * else in the scene is dragged along with it.
+ */
+export const riverWaterMaterial = memo(() =>
+  track(
+    applySet(
+      new THREE.MeshStandardMaterial({
+        color: "#7f98a6",
+        roughness: 0.18,
+        metalness: 0.04,
+        normalScale: new THREE.Vector2(1.6, 1.6),
+        envMapIntensity: 1.25,
+      }),
+      tiled(getWaterTextures(), 1),
+    ),
   ),
 )
 

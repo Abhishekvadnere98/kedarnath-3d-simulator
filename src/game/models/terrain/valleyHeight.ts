@@ -28,6 +28,8 @@
  */
 import { fbm2, ridged2 } from '@/utils/noise'
 import { WORLD } from '@/game/config'
+import { riverCarveAt } from "@/game/models/river/riverCarve"
+import { valleyBaselineAt } from "./valleyProfile"
 
 const [CX, , CZ] = WORLD.courtyard.center
 
@@ -261,8 +263,11 @@ export function valleyHeightAt(x: number, z: number): number {
   const dirX = dx * inv
   const dirZ = dz * inv
 
-  // Alpine meadow apron: a gentle rise with rolling hummocks and fine grain.
-  const rise = Math.pow(clamp01((r - VALLEY.flatRadius) / 430), 1.6) * 55
+  // Alpine meadow apron. The smooth part - flanks rising laterally and the
+  // floor falling southward - comes from the shared valley profile, so the
+  // river can cut down to the same baseline. See valleyProfile.ts for why
+  // this is a valley rather than a bowl.
+  const rise = valleyBaselineAt(x, z)
   const roll = fbm2(x * 0.0045, z * 0.0045, { octaves: 4, seed: 301 }) * 12
   const hummocks = (fbm2(x * 0.016, z * 0.016, { octaves: 3, seed: 307 }) - 0.5) * 7
   const grain = (fbm2(x * 0.055, z * 0.055, { octaves: 3, seed: 311 }) - 0.5) * 1.6
@@ -276,6 +281,12 @@ export function valleyHeightAt(x: number, z: number): number {
     const union = Math.min(layer.union, crest * 0.3, Math.max(height, 1) * 0.5)
     height = smoothMax(height, crest, union)
   }
+
+  // The river cuts its channel into whatever the land turned out to be,
+  // so this is applied last. `riverStrength` holds it clear of the
+  // courtyard, and the flat-shelf early return above is never reached
+  // here, so the paving can never be trenched.
+  height -= riverCarveAt(x, z, height)
 
   return VALLEY.baseY + blend * height
 }

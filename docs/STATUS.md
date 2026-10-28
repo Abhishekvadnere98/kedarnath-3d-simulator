@@ -2,13 +2,27 @@
 
 Living record of progress and decisions. Newest entries at the top of each section. Update this file whenever a task finishes or a decision changes - it exists so that nothing depends on chat history.
 
-_Last updated: 2026-10-28_
+_Last updated: 2026-10-29_
 
 > **Stopping point:** see [`PENDING.md`](PENDING.md) for exactly where the mountain rework left off and what to pick up next.
 
 ## Current phase
 
 **Phase 1: temple + courtyard + playable character.** No town, trails or wider region yet (by the original brief).
+
+## Working practice (owner, 2026-10-29)
+
+Build rough, then polish. A feature lands cheap and gets refined once it
+is in the scene next to everything else; perfecting one thing before the
+next exists is how the scene ends up with one beautiful mountain and no
+town. Every feature gets a doc in [`feature/`](feature/) **before** code.
+Sound is deferred until later.
+
+## State at 2026-10-29
+
+- **River: built (rough).** See [`feature/river.md`](feature/river.md).
+- **Playable area widened to 118 m** with real terrain collision.
+- **Next: the town**, rough pass.
 
 ## State at end of session (2026-10-28)
 

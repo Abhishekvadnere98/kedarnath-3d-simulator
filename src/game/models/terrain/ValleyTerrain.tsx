@@ -222,7 +222,7 @@ export function ValleyTerrain({ settings }: { settings: QualitySettings }) {
     const boundary = grid.radii.findIndex((r) => r >= VALLEY.meadowRadius - 0.001)
     const split = boundary < 0 ? grid.radii.length - 1 : boundary
 
-    const meadow = sliceGeometry(grid, 0, split, 11)
+    const meadow = sliceGeometry(grid, 0, split, 24)
     // Haze is baked only into the far mesh; the near ground is well inside
     // the fog's near range and should stay fully saturated.
     paintValleyTerrain(meadow, { hazeMax: 0 })

@@ -26,6 +26,16 @@ import { INTERACTIONS } from '@/game/config'
 
 const NANDI = INTERACTIONS.find((target) => target.id === 'nandi')!
 
+/**
+ * Gate in the west balustrade.
+ *
+ * The player walks out through here to reach the river. Without it the
+ * railing is a continuous collider and the wider playable radius buys
+ * nothing.
+ */
+const WEST_GATE_Z = 10
+const WEST_GATE_HALF = 5
+
 export function Props() {
   return (
     <group name="courtyard-props">
@@ -258,12 +268,14 @@ function Balustrade() {
       list.push({ key: `f-${i}`, position: [x, 0, frontZ], rotation: 0 })
     }
 
-    // Side runs.
+    // Side runs, with a gate on the west side: the path down to the river
+    // leaves the courtyard here, so the railing has to open for it.
     const backZ = center[2] - sizeZ / 2 + 4
     const countSide = Math.floor((frontZ - backZ) / spacing)
     for (const side of [-1, 1]) {
       for (let i = 0; i <= countSide; i++) {
         const z = backZ + i * ((frontZ - backZ) / countSide)
+        if (side < 0 && Math.abs(z - WEST_GATE_Z) < WEST_GATE_HALF) continue
         list.push({ key: `s-${side}-${i}`, position: [side * halfX, 0, z], rotation: Math.PI / 2 })
       }
     }
@@ -286,13 +298,24 @@ function Balustrade() {
       <RigidBody type="fixed" colliders={false} name="courtyard-boundary">
         <CuboidCollider args={[halfX - 5, 0.9, 0.4]} position={[-halfX / 2 - 2.75, 0.9, frontZ]} />
         <CuboidCollider args={[halfX - 5, 0.9, 0.4]} position={[halfX / 2 + 2.75, 0.9, frontZ]} />
-        {[-1, 1].map((side) => (
-          <CuboidCollider
-            key={side}
-            args={[0.4, 0.9, sizeZ / 2 - 3.5]}
-            position={[side * halfX, 0.9, center[2] - 0.5]}
-          />
-        ))}
+        {/* East side is solid; the west side is split around the gate. */}
+        <CuboidCollider
+          args={[0.4, 0.9, sizeZ / 2 - 3.5]}
+          position={[halfX, 0.9, center[2] - 0.5]}
+        />
+        {[-1, 1].map((half) => {
+          const near = WEST_GATE_Z + half * WEST_GATE_HALF
+          const far = half < 0 ? center[2] - sizeZ / 2 + 3.5 : frontZ
+          const length = Math.abs(far - near) / 2
+          if (length < 0.5) return null
+          return (
+            <CuboidCollider
+              key={half}
+              args={[0.4, 0.9, length]}
+              position={[-halfX, 0.9, (near + far) / 2]}
+            />
+          )
+        })}
         {/* Back edge, behind the temple. */}
         <CuboidCollider args={[halfX, 1.2, 0.5]} position={[0, 1.2, center[2] - sizeZ / 2 + 3]} />
       </RigidBody>

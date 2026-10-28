@@ -401,6 +401,32 @@ export const getGroundTextures = memo(() =>
   ),
 )
 
+/**
+ * Glacial meltwater: fine ripples stretched along the direction of flow.
+ *
+ * Only the normal and roughness maps really matter here - the colour comes
+ * from the material - but the ripples are deliberately anisotropic, long in
+ * v and short in u, because scrolling an isotropic pattern reads as a
+ * sliding texture rather than as moving water.
+ */
+export const getWaterTextures = memo(() =>
+  buildPbrSet(
+    256,
+    (u, v, out) => {
+      const ripple = fbm2Tiled(u, v * 0.3, { octaves: 4, frequency: 8, seed: 811 })
+      const fine = fbm2Tiled(u, v * 0.6, { octaves: 3, frequency: 29, seed: 823 })
+      out.h = clamp01(ripple * 0.68 + fine * 0.32)
+      // Milky, desaturated: glacial flour, not a blue swimming pool.
+      const tone = 0.74 + ripple * 0.14 + fine * 0.08
+      out.r = tone * 0.93
+      out.g = tone * 0.99
+      out.b = tone * 1.04
+      out.rough = clamp01(0.16 + fine * 0.16)
+    },
+    3.2,
+  ),
+)
+
 /** Dark, oiled hardwood with a vertical grain for the entrance door leaves. */
 export const getWoodTextures = memo(() =>
   buildPbrSet(
@@ -453,6 +479,7 @@ export const TEXTURE_STEPS: Array<{ label: string; build: () => PbrTextureSet }>
   { label: 'Weathering Himalayan rock', build: getRockTextures },
   { label: 'Growing the alpine meadow', build: getGroundTextures },
   { label: 'Carving the sanctum doors', build: getWoodTextures },
+  { label: 'Melting the glacier', build: getWaterTextures },
   { label: 'Dyeing the prayer flags', build: getClothTextures },
 ]
 
