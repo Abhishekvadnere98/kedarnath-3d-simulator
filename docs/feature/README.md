@@ -34,8 +34,9 @@ Status · Fidelity · Depends on
 | Feature | Status | Fidelity | Doc |
 | --- | --- | --- | --- |
 | Mandakini river | **Built** (rough) | Rough | [river.md](river.md) |
-| Kedarnath town | **Next** | Rough | [town.md](town.md) |
-| Pilgrimage trail | Planned | — | [trail.md](trail.md) |
+| Kedarnath town | Planned, after the trail | Rough | [town.md](town.md) |
+| Pilgrimage trail | **Next** | Rough | [trail.md](trail.md) |
+| Bhim Shila | **Next** | Rough | [bhim-shila.md](bhim-shila.md) |
 | Bridges | Planned | — | [bridges.md](bridges.md) |
 | Pilgrim character rework | Planned | — | [character.md](character.md) |
 | GLB asset pipeline | Planned | — | [glb-pipeline.md](glb-pipeline.md) |
@@ -49,6 +50,7 @@ Done features move to `docs/models/` (for 3D models) or `docs/systems/` (for beh
 
 ## Related
 
+- [`../REAL_KEDARNATH.md`](../REAL_KEDARNATH.md) — every real element, what is built, what is active
 - [`../STATUS.md`](../STATUS.md) — current project state
 - [`../PENDING.md`](../PENDING.md) — where the last session stopped
 - [`../ROADMAP.md`](../ROADMAP.md) — ordering across features

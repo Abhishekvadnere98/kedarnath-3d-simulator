@@ -2,8 +2,10 @@
 
 Living record of progress and decisions. Newest entries at the top of each section. Update this file whenever a task finishes or a decision changes - it exists so that nothing depends on chat history.
 
-_Last updated: 2026-10-29_
+_Last updated: 2026-10-31_
 
+> **Real-world checklist:** [`REAL_KEDARNATH.md`](REAL_KEDARNATH.md) lists every real Kedarnath element, split into Completed and Active.
+>
 > **Stopping point:** see [`PENDING.md`](PENDING.md) for exactly where the mountain rework left off and what to pick up next.
 
 ## Current phase
@@ -22,7 +24,7 @@ Sound is deferred until later.
 
 - **River: built (rough).** See [`feature/river.md`](feature/river.md).
 - **Playable area widened to 118 m** with real terrain collision.
-- **Next: the town**, rough pass.
+- **Next: Bhim Shila, then the trail**, rough pass. Plans in [`feature/bhim-shila.md`](feature/bhim-shila.md) and [`feature/trail.md`](feature/trail.md). The town follows, chosen again later.
 
 ## State at end of session (2026-10-28)
 
