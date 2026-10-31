@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three'
 import { fbm2Tiled, noise2Tiled } from './noise'
+import { clamp01, mix, smoothstep } from '@/utils/math'
 
 export interface PbrTextureSet {
   map: THREE.Texture
@@ -33,12 +34,6 @@ interface Texel {
 
 type Sampler = (u: number, v: number, out: Texel) => void
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = clamp01((x - edge0) / (edge1 - edge0))
-  return t * t * (3 - 2 * t)
-}
-const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas')
@@ -338,6 +333,62 @@ export const getPavingTextures = memo(() =>
   ),
 )
 
+/**
+ * The pilgrim path: irregular flat stones laid edge to edge, pale grey-cream,
+ * as in the approach photo. Worley cells give the shapes; F2 - F1 is the
+ * distance to the nearest joint, so the joints keep a steady width however
+ * uneven the stones are.
+ */
+export const getTrailStoneTextures = memo(() =>
+  buildPbrSet(
+    512,
+    (u, v, out) => {
+      const cells = 9
+      const hash = (x: number, y: number, seed: number) => {
+        const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453
+        return n - Math.floor(n)
+      }
+      const wrap = (i: number) => ((i % cells) + cells) % cells
+
+      const warpX = (fbm2Tiled(u, v, { octaves: 3, frequency: 9, seed: 17 }) - 0.5) * 0.03
+      const warpY = (fbm2Tiled(u, v, { octaves: 3, frequency: 9, seed: 21 }) - 0.5) * 0.03
+      const px = (u + warpX) * cells
+      const py = (v + warpY) * cells
+      const cx = Math.floor(px)
+      const cy = Math.floor(py)
+
+      let f1 = Infinity
+      let f2 = Infinity
+      let stone = 0
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const gx = wrap(cx + dx)
+          const gy = wrap(cy + dy)
+          const d = Math.hypot(px - (cx + dx + hash(gx, gy, 1)), py - (cy + dy + hash(gx, gy, 2)))
+          if (d < f1) {
+            f2 = f1
+            f1 = d
+            stone = hash(gx, gy, 3)
+          } else if (d < f2) {
+            f2 = d
+          }
+        }
+      }
+
+      const joint = smoothstep(0.03, 0.11, f2 - f1)
+      const surface = fbm2Tiled(u, v, { octaves: 4, frequency: 21, seed: 47 })
+
+      out.h = clamp01(joint * (0.6 + surface * 0.28) + 0.03)
+      const tone = (0.58 + stone * 0.17 + surface * 0.12) * mix(0.42, 1, joint)
+      out.r = tone * 1.03
+      out.g = tone
+      out.b = tone * 0.92
+      out.rough = clamp01(0.95 - joint * 0.1)
+    },
+    3.2,
+  ),
+)
+
 /** Strata-banded granite for boulders, with patches of lichen. */
 export const getRockTextures = memo(() =>
   buildPbrSet(
@@ -476,6 +527,7 @@ export const TEXTURE_STEPS: Array<{ label: string; build: () => PbrTextureSet }>
   { label: 'Quarrying temple stone', build: getTempleStoneTextures },
   { label: 'Dressing the shikhara courses', build: getAshlarTextures },
   { label: 'Laying courtyard flagstones', build: getPavingTextures },
+  { label: 'Paving the pilgrim path', build: getTrailStoneTextures },
   { label: 'Weathering Himalayan rock', build: getRockTextures },
   { label: 'Growing the alpine meadow', build: getGroundTextures },
   { label: 'Carving the sanctum doors', build: getWoodTextures },

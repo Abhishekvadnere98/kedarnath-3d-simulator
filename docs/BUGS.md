@@ -8,6 +8,8 @@ Known defects in behaviour or rendering. Architecture problems are tracked separ
 
 | ID | Severity | Bug | Evidence | Where | Fix |
 | --- | --- | --- | --- | --- | --- |
+| B-12 | Low | **The trail ends in a square cut** at z = 650, with nothing beyond it. | observed | `models/trail/` | Extend it toward Base Camp, or finish the end with a gate or a rest stop. |
+| B-13 | Low | **Ground past r = 760 is pale, with a visible seam.** The far mesh has vertex colour only, so the same colour renders much brighter than the textured meadow. Seen looking south from the low end. | observed | `terrain/terrainPalette.ts`, `ValleyTerrain.tsx` | Darken low ground in the far mesh to match the meadow. |
 | B-09 | Medium | **The massif is snow-dominated.** Raising the snow line to 1,450 m helped, but from the courtyard it still reads mostly white; the reference has roughly half dark rock. | observed | `terrain/valleyHeight.ts`, `terrainPalette.ts` | Raise `snowLine`, or strengthen the slope term so faces go bare sooner. |
 | B-10 | Low | **Peak crests are visibly faceted** against the sky. The far radial bands step at 110-180 m. | observed | `terrain/ValleyTerrain.tsx` BANDS | Tighten the far bands, or accept - only shows on the silhouette. |
 | B-11 | Low | **The massif may be too tall or too near**, filling most of the frame from the courtyard and leaving little sky. | observed | `valleyHeight.ts` massif layer | Push `distance` from 4200 m toward 5000 m. |
@@ -21,6 +23,8 @@ Known defects in behaviour or rendering. Architecture problems are tracked separ
 
 | ID | Bug | Fixed | How |
 | --- | --- | --- | --- |
+| B-F15 | Player fell through the ground beside the courtyard. | 2026-10-31 | `TerrainCollision` skipped grid cells by their centre, leaving a strip up to half a cell wide with no floor along the edge of the courtyard box. It now skips only cells wholly under the box. The player also respawns below `fallLimitY`. |
+| B-F16 | The land rose to the south, so the temple sat in a hollow and a path would have walked down to it. | 2026-10-31 | `trailTroughAt` pulls the ground down to the path's grade. |
 | B-F8 | Terrain wrapped over the camera like a ceiling; ground 155 m high at the courtyard edge. | 2026-10-28 | `smoothMax` adds `k/4` when its two inputs are equal - including when both are zero - and that compounded across five layers. Early-returns outside the blend band, and the union width is now a fraction of the smaller feature. |
 | B-F9 | The entire landscape invisible except a few ridge crests. | 2026-10-28 | Polar grid triangle winding was inverted, so every face pointed down and was backface culled. Analytic normals kept the surviving slivers correctly lit, which made it look like a missing mesh rather than a winding bug. Quads are now wound angular-first. |
 | B-F10 | Vertical streaks over every mountain face. | 2026-10-28 | World-space XZ UVs have no horizontal extent to map across a cliff. The far mesh dropped its texture and runs on vertex colour alone. |

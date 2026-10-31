@@ -29,16 +29,13 @@
 import { fbm2, ridged2 } from '@/utils/noise'
 import { WORLD } from '@/game/config'
 import { riverCarveAt } from "@/game/models/river/riverCarve"
+import { trailTroughAt } from "@/game/models/trail/trailCarve"
 import { valleyBaselineAt } from "./valleyProfile"
+import { smoothstep } from '@/utils/math'
 
 const [CX, , CZ] = WORLD.courtyard.center
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = clamp01((x - edge0) / (edge1 - edge0))
-  return t * t * (3 - 2 * t)
-}
 
 export const VALLEY = {
   /** Flat out to here. Covers the courtyard's far corner at 47 m. */
@@ -49,8 +46,11 @@ export const VALLEY = {
   outerRadius: 8200,
   /** Ground level beneath the flagstones, so paving can never z-fight it. */
   baseY: -0.08,
-  /** Where the meadow gives way to rock and the mesh changes material. */
-  meadowRadius: 460,
+  /**
+   * Where the meadow gives way to rock and the mesh changes material. Clear of
+   * the end of the trail, which is walked at r = 636.
+   */
+  meadowRadius: 760,
   /**
    * Height above the valley floor at which snow starts to lie.
    *
@@ -281,6 +281,10 @@ export function valleyHeightAt(x: number, z: number): number {
     const union = Math.min(layer.union, crest * 0.3, Math.max(height, 1) * 0.5)
     height = smoothMax(height, crest, union)
   }
+
+  // The floor the pilgrim path climbs. The ridges above would otherwise
+  // leave the temple in a hollow, with the path walking down to it.
+  height = trailTroughAt(x, z, height, hummocks * 0.6 + grain)
 
   // The river cuts its channel into whatever the land turned out to be,
   // so this is applied last. `riverStrength` holds it clear of the

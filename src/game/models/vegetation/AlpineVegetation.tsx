@@ -27,6 +27,7 @@ import { fbm2 } from '@/utils/noise'
 import { disposeAll } from '@/utils/geometry'
 import type { QualitySettings } from '@/types/game'
 import { VALLEY_CENTER, valleyHeightAt, valleyNormalAt } from '@/game/models/terrain/valleyHeight'
+import { trailClearance } from '@/game/models/trail/trailPath'
 
 const [CX, CZ] = VALLEY_CENTER
 
@@ -83,6 +84,8 @@ function scatterSpecies(rule: SpeciesRule, density: number): Placement[] {
     // Thin out toward the massif: the north side is rock and snow.
     const northness = Math.max(0, -Math.sin(angle))
     if (rng() < northness * rule.northFalloff) continue
+
+    if (trailClearance(x, z) < 9) continue
 
     const y = valleyHeightAt(x, z)
     const wander = (fbm2(x * 0.0035, z * 0.0035, { octaves: 3, seed: rule.seed + 3 }) - 0.5) * 2 * rule.jitter

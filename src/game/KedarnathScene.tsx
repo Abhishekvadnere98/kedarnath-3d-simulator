@@ -12,6 +12,9 @@ import { Physics } from '@react-three/rapier'
 import * as THREE from 'three'
 import { WORLD } from './config'
 import { KedarnathTemple } from './models/temple/KedarnathTemple'
+import { BhimShila } from './models/bhimShila/BhimShila'
+import { TrailCollision } from './models/trail/TrailCollision'
+import { Trail } from './models/trail/Trail'
 import { CourtyardKerb } from './environment/Ground'
 import { TempleCourtyard } from './environment/TempleCourtyard'
 import { SkyDome } from './environment/SkyDome'
@@ -116,7 +119,10 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
         >
           <KedarnathTemple position={[0, 0, 0]} />
 
+          <BhimShila />
+
           <TerrainCollision />
+          <TrailCollision settings={settings} />
           <CourtyardKerb />
           <TempleCourtyard />
           <Rocks settings={settings} />
@@ -126,11 +132,10 @@ export function KedarnathScene({ input, onReady }: { input: InputManager; onRead
           <InteractionSystem runtimeRef={runtimeRef} active={playerActive} />
         </Physics>
 
-        {/* Outside Physics: scenery beyond the fence, with no colliders.
-            The terrain is flat everywhere the player can reach, so the flat
-            floor collider inside Physics already covers them. */}
+        {/* Outside Physics: visuals only. Their collision is mounted above. */}
         <ValleyTerrain settings={settings} />
         <River settings={settings} />
+        <Trail settings={settings} />
         <AlpineVegetation settings={settings} />
 
         <CameraDirector runtimeRef={runtimeRef} mode={cameraMode} onIntroComplete={handleIntroComplete} />

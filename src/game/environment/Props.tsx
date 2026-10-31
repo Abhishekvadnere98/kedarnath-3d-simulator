@@ -316,8 +316,8 @@ function Balustrade() {
             />
           )
         })}
-        {/* Back edge, behind the temple. */}
-        <CuboidCollider args={[halfX, 1.2, 0.5]} position={[0, 1.2, center[2] - sizeZ / 2 + 3]} />
+        {/* Back edge, north of the Bhim Shila so the player can walk round it. */}
+        <CuboidCollider args={[halfX, 1.2, 0.5]} position={[0, 1.2, center[2] - sizeZ / 2 - 9]} />
       </RigidBody>
     </group>
   )

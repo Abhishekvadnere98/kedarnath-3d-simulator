@@ -16,6 +16,7 @@
  * x.
  */
 import { WORLD } from '@/game/config'
+import { clamp01 } from '@/utils/math'
 
 const [, , COURTYARD_Z] = WORLD.courtyard.center
 
@@ -92,7 +93,6 @@ export const RIVER = {
   ribbonInset: 150,
 } as const
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
 /**
  * Centre of the river at a given z.

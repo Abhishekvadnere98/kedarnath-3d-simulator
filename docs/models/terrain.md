@@ -82,7 +82,7 @@ Radial resolution comes from a band table, with steps growing with distance so t
 | --- | --- |
 | 60 m | 12 m |
 | 140 m | 7 m |
-| 460 m | 16 m |
+| 760 m | 16 m |
 | 1200 m | 34 m |
 | 3000 m | 70 m |
 | 5600 m | 110 m |
@@ -92,7 +92,7 @@ At high quality: 123 rings x 240 segments = **29,520 vertices, 58,560 triangles*
 
 ### Splitting without a seam
 
-The grid is built once as one vertex field and then **sliced** into two meshes at the meadow boundary (460 m), so the near ground can carry the grass texture while the mountains run on vertex colour alone. Both slices copy the *same* boundary vertices, and normals are computed from the shared grid by central difference rather than per-mesh with `computeVertexNormals` — building two meshes independently would give each a different normal along the join and leave a visible lighting seam.
+The grid is built once as one vertex field and then **sliced** into two meshes at the meadow boundary (760 m, moved out from 460 m so the whole trail stands on textured ground), so the near ground can carry the grass texture while the mountains run on vertex colour alone. Both slices copy the *same* boundary vertices, and normals are computed from the shared grid by central difference rather than per-mesh with `computeVertexNormals` — building two meshes independently would give each a different normal along the join and leave a visible lighting seam.
 
 ### Winding
 

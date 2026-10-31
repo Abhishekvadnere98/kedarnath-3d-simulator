@@ -12,22 +12,15 @@
  *
  * All instanced, reusing the existing rock geometry builder.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { createRockGeometry, disposeAll } from '@/utils/geometry'
-import { riverShingleMaterial, rockMaterial } from '@/game/systems/materials'
+import { createGridGeometry, createRockGeometry, disposeAll } from '@/utils/geometry'
+import { riverShingleMaterial } from '@/game/systems/materials'
+import { InstancedRocks, type RockPlacement } from '@/game/models/stone/InstancedRocks'
 import { createRng, range } from '@/utils/random'
 import type { QualitySettings } from '@/types/game'
 import { channelSurfaceY, riverSurfaceY } from './riverCarve'
 import { RIVER, riverCenterX, riverHalfWidth, riverStrength } from './riverPath'
-
-interface Stone {
-  position: THREE.Vector3
-  scale: THREE.Vector3
-  rotation: THREE.Euler
-  variant: number
-  shade: number
-}
 
 interface Band {
   name: string
@@ -50,9 +43,9 @@ const BANDS: Band[] = [
   { name: 'shingle', count: 120, spreadMin: 1.3, spreadMax: 2.6, sizeMin: 0.35, sizeMax: 1.4, bury: 0.45, inWater: false, seed: 5303 },
 ]
 
-function scatterBand(band: Band, density: number, variants: number): Stone[] {
+function scatterBand(band: Band, density: number, variants: number): RockPlacement[] {
   const rng = createRng(band.seed)
-  const out: Stone[] = []
+  const out: RockPlacement[] = []
   const from = RIVER.startZ + RIVER.ribbonInset * 0.4
   const to = RIVER.endZ - RIVER.ribbonInset * 0.4
   const attempts = Math.round(band.count * density)
@@ -78,48 +71,6 @@ function scatterBand(band: Band, density: number, variants: number): Stone[] {
   }
 
   return out
-}
-
-function StoneBatch({
-  geometry,
-  stones,
-  castShadow,
-}: {
-  geometry: THREE.BufferGeometry
-  stones: Stone[]
-  castShadow: boolean
-}) {
-  const ref = useRef<THREE.InstancedMesh>(null)
-
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    const dummy = new THREE.Object3D()
-    const color = new THREE.Color()
-    stones.forEach((stone, index) => {
-      dummy.position.copy(stone.position)
-      dummy.rotation.copy(stone.rotation)
-      dummy.scale.copy(stone.scale)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(index, dummy.matrix)
-      color.setScalar(stone.shade)
-      mesh.setColorAt(index, color)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }, [stones])
-
-  if (stones.length === 0) return null
-
-  return (
-    <instancedMesh
-      ref={ref}
-      args={[geometry, rockMaterial(), stones.length]}
-      castShadow={castShadow}
-      receiveShadow
-    />
-  )
 }
 
 /** World size of one gravel texture tile. */
@@ -159,25 +110,7 @@ function ShingleBed() {
       }
     }
 
-    const stride = columns + 1
-    const index: number[] = []
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < columns; c++) {
-        const i0 = r * stride + c
-        const i1 = i0 + 1
-        const i2 = i0 + stride
-        const i3 = i2 + 1
-        index.push(i0, i2, i1, i1, i2, i3)
-      }
-    }
-
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3))
-    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2))
-    geo.setIndex(index)
-    geo.computeVertexNormals()
-    geo.computeBoundingSphere()
-    return geo
+    return createGridGeometry(positions, uvs, rows, columns)
   }, [])
 
   useEffect(() => () => geometry.dispose(), [geometry])
@@ -197,24 +130,15 @@ export function RiverBanks({ settings }: { settings: QualitySettings }) {
 
   useEffect(() => () => disposeAll(geometries), [geometries])
 
-  const groups = useMemo(() => {
-    const all = BANDS.flatMap((band) => scatterBand(band, settings.scatterDensity, geometries.length))
-    const byVariant: Stone[][] = geometries.map(() => [])
-    for (const stone of all) byVariant[stone.variant % geometries.length].push(stone)
-    return byVariant
-  }, [settings.scatterDensity, geometries])
+  const stones = useMemo(
+    () => BANDS.flatMap((band) => scatterBand(band, settings.scatterDensity, geometries.length)),
+    [settings.scatterDensity, geometries],
+  )
 
   return (
     <group name="river-banks">
       <ShingleBed />
-      {groups.map((stones, index) => (
-        <StoneBatch
-          key={index}
-          geometry={geometries[index]}
-          stones={stones}
-          castShadow={settings.detailShadows}
-        />
-      ))}
+      <InstancedRocks geometries={geometries} placements={stones} castShadow={settings.detailShadows} />
     </group>
   )
 }

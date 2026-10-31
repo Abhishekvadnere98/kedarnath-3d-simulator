@@ -31,9 +31,12 @@ Built and in the scene today. All of it is rough-pass quality unless noted, and 
 | Snow massif and layered ridges | `models/terrain/` | Yes, polish items remain in `PENDING.md` |
 | Valley shape: flanks either side, falling south | `models/terrain/valleyProfile.ts` | Yes |
 | Alpine meadow, boulders, no trees near the temple, conifers down-valley | `Rocks.tsx`, `models/vegetation/` | Yes |
-| Mandakini river west of the temple, flowing north to south, with gravel and boulders | `models/river/` | Seen by screenshot. **Flow direction was never compared, see Active** |
+| Mandakini river west of the temple, flowing north to south, with gravel and boulders | `models/river/` | Seen by screenshot. **Flow direction was never compared, see Active.** Walking from the west gate to the bank works |
+| Stone approach path climbing to the temple, about 600 m, matching the reference photo | `models/trail/` | Yes: screenshots and scripted walks, 2026-10-31 |
+| Grey boulders beside the path, one red-roofed shelter | `models/trail/`, `models/props/Shelter.tsx` | Yes, by screenshot |
+| Bhim Shila behind the temple, 6 m by 3.6 m | `models/bhimShila/` | Yes: screenshot and collision walk |
 | Walking pilgrim, follow camera, collisions | `character/` | Original model, not reworked |
-| Darshan interaction and temple information panel | `InteractionSystem.tsx`, `components/` | Worked at the last smoke test, not re-run since the area widened |
+| Darshan interaction and temple information panel | `InteractionSystem.tsx`, `components/` | Worked at the last smoke test, not re-tested since the area widened |
 
 ---
 
@@ -43,23 +46,19 @@ Everything real that is **not** built yet. Nothing below exists in `src/` (check
 
 ### Asked for now (owner, 2026-10-31)
 
-**Build next, plan written, waiting for go-ahead:** A1 and A2 ([trail](feature/trail.md), about 600 m) and A7 ([Bhim Shila](feature/bhim-shila.md)). A3 to A6 stay here until the owner picks them.
+**Built 2026-10-31:** A1, A2 and A7, see [Completed](#completed). Still to do from A2: utility poles. A3 to A6 stay here until the owner picks them.
 
 Low quality, no sound, no temple changes, and existing modules keep their current quality.
 
 | # | Real thing | What is true | Evidence | Rough build |
 | --- | --- | --- | --- | --- |
-| A1 | **Stone approach path, climbing from below** | Irregular flat stones laid edge to edge, pale grey-cream, low stone edge, turf on both sides, gentle curves, no railing | Photo | Paved ribbon on the terrain, walkable, from the south up to the courtyard gate |
-| A2 | **Scenery beside the path** | Large grey boulders on the turf, a small red-roofed shelter far along the path, a utility pole with an overhead wire, pilgrims walking | Photo | Reuse boulders; one shelter; poles later |
+| A2 | **Utility poles beside the path** | A pole with an overhead wire, seen in the photo | Photo | Thin poles and a line |
 | A3 | **Bigger town** | Post-2013 layout: arrival plaza, then a wide non-vehicular approach street lined with homes and shops on raised plinths with covered walkways, then the open temple plaza | Sources (INI Design Studio, Wikipedia, PIB) | Grey boxes first: correct mass and placement beats one detailed lodge |
 | A4 | **Accommodation** | Prefabricated huts, cottages and tents. GMVN operates several camps; Himlok Tent Colony is listed about 550 m from the temple with a 570-person tent dormitory | Weak (listings and reviews) | Rows of box huts and A-frame tents south of town |
 | A5 | **Side map** | Not a real object: a game aid, needed once the world is larger than the courtyard | n/a | Small corner map with temple, town, river, path and player marker |
 | A6 | **Ponies and mules** | The main way up besides walking. Share the same trail as walkers, booked at Gaurikund and Sonprayag counters | Sources | Low-poly animal, standing or walking a fixed line, no rider logic |
-| A7 | **Bhim Shila** | Large weathered boulder directly behind the temple. Believed to have stopped the 2013 flood from reaching the shrine | Sources | One rough boulder with a collider |
 
-**Bhim Shila numbers.** Sources differ. Most say about 20 ft wide and 12 ft tall (6 m by 3.6 m); one says 20 to 25 ft tall. Distance behind the temple is given as "a few meters" or about 30 ft. We build **6 m by 3.6 m, about 9 m behind the temple**. The courtyard back balustrade must be checked first, because it may cut the player off from that spot.
-
-**Trail numbers.** The whole walk is about 16 km; some sources say 18 km. Altitudes: Gaurikund about 1,982 m, temple about 3,583 m. One source describes the path as about 8 ft wide (2.4 m), but the path in the photo looks wider. **We build 4 m**, which also keeps the character and camera comfortable.
+**Trail context.** The whole walk is about 16 km; some sources say 18 km. Altitudes: Gaurikund about 1,982 m, temple about 3,583 m. One source describes the path as about 8 ft wide (2.4 m), but the path in the photo looks wider. **We build 4 m**, which also keeps the character and camera comfortable.
 
 | Stretch | Distance (most sources) |
 | --- | --- |
@@ -92,7 +91,7 @@ The last stretch is the one the simulator can realistically show. The rest would
 
 ### Engineering work still open
 
-- **Smoke test not re-run.** Nobody has walked the player through the west gate, across the terrain trimesh, to the river bank since the area widened. Do this before building on top of it.
+- **`smoke.mjs` not re-run.** `verify-trail.mjs` covers the walks, including the west gate to the river, but stairs, interaction and darshan have not been tested since the area widened.
 - **River flow direction:** the before/after pair was captured but never compared.
 - **Character triangle count** was estimated, never measured.
 - **Doc and code cleanup:** stale comments in `riverPath.ts` and `riverCarve.ts`, fog numbers in `docs/models/terrain.md`, unused `GroundCollision`, and the `export:models` and `test:smoke` commands in `CLAUDE.md` that do not exist in `package.json`.

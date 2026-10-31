@@ -23,6 +23,15 @@ Browser-based 3D walkthrough of the Kedarnath Temple courtyard. React 19 + TypeS
 - `public/models/<name>/` - exported `.glb` + `preview.png` per model.
 - `docs/models/*.md`, `docs/systems/*.md` - one doc per model and per system.
 
+## Code standard
+
+"Low quality" in this project means low graphic detail, never low code quality. Every change is production-grade.
+
+- **Reuse before writing.** Shared math is in `src/utils/math.ts`; grid meshes in `src/utils/geometry.ts` (`gridIndices`, `createGridGeometry`); rock instancing in `src/game/models/stone/InstancedRocks.tsx`; reusable props in `src/game/models/props/`.
+- **If logic appears twice, extract it.** Do not add a third copy.
+- **Split each model the same way:** a pure path or data file, a visual component with no physics, and a separate collision component. See `src/game/models/trail/`.
+- **Player limits live in `src/game/systems/playArea.ts`,** not in the controller.
+
 ## Conventions that have bitten before
 
 - **`useFrame` priorities must be negative.** Any positive priority disables R3F's automatic render and the canvas goes black while physics keeps running. Use `FRAME_PRIORITY` in `src/game/systems/framePriority.ts`.

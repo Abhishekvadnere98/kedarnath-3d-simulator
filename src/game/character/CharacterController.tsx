@@ -27,7 +27,7 @@ import { WORLD } from '@/game/config'
 import type { InputManager } from '@/game/systems/InputManager'
 import { exposeForTesting } from '@/game/systems/devHandle'
 import { FRAME_PRIORITY } from '@/game/systems/framePriority'
-import { riverCenterX, riverHalfWidth, riverStrength } from '@/game/models/river/riverPath'
+import { limitToPlayArea } from '@/game/systems/playArea'
 import type { CharacterRuntime } from './characterRuntime'
 
 const UP = new THREE.Vector3(0, 1, 0)
@@ -75,6 +75,14 @@ export function CharacterController({ runtime, input, active }: Props) {
     const translation = body.translation()
     runtime.position.set(translation.x, translation.y - (config.radius + config.halfHeight), translation.z)
 
+    // Last resort: a gap in the collision must not lose the player for good.
+    if (translation.y < config.fallLimitY) {
+      const [x, y, z] = config.spawn
+      body.setTranslation({ x, y, z }, true)
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      return
+    }
+
     const linvel = body.linvel()
     velocity.set(linvel.x, linvel.y, linvel.z)
 
@@ -110,31 +118,8 @@ export function CharacterController({ runtime, input, active }: Props) {
     // top of the stair ramp when it is taken at a sprint.
     if (grounded && velocity.y > 0) velocity.y = 0
 
-    // ---- Soft boundary ---------------------------------------------------
-    // The balustrade stops the player physically; this is a backstop in case
-    // they find a way past it (or a later phase removes the railing).
-    const [cx, , cz] = WORLD.courtyard.center
-    const dx = translation.x - cx
-    const dz = translation.z - cz
-    const distance = Math.hypot(dx, dz)
-    if (distance > WORLD.playableRadius) {
-      const push = (distance - WORLD.playableRadius) * 6
-      velocity.x -= (dx / distance) * push
-      velocity.z -= (dz / distance) * push
-    }
-
-    // ---- Keep out of the water -------------------------------------
-    // There is no swimming, so the river is a boundary like any other.
-    // Pushing on the lateral offset from the centreline rather than on a
-    // fixed box means this follows the meander for free.
-    if (riverStrength(translation.x, translation.z) > 0.15) {
-      const bankOffset = riverHalfWidth(translation.z) + 2.2
-      const fromCentre = translation.x - riverCenterX(translation.z)
-      if (Math.abs(fromCentre) < bankOffset) {
-        const push = (bankOffset - Math.abs(fromCentre)) * 7
-        velocity.x += Math.sign(fromCentre || 1) * push
-      }
-    }
+    // The balustrade stops the player physically; this covers everywhere else.
+    limitToPlayArea(translation.x, translation.z, velocity)
 
     body.setLinvel({ x: velocity.x, y: velocity.y, z: velocity.z }, true)
 

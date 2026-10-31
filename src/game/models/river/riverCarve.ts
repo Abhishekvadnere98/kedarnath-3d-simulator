@@ -27,12 +27,8 @@
  */
 import { valleyBaselineAt } from '@/game/models/terrain/valleyProfile'
 import { RIVER, riverCenterX, riverDepth, riverHalfWidth, riverStrength } from './riverPath'
+import { smoothstep } from '@/utils/math'
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = clamp01((x - edge0) / (edge1 - edge0))
-  return t * t * (3 - 2 * t)
-}
 
 /**
  * How much of the channel exists at a given distance from the centreline:
@@ -52,13 +48,6 @@ function channelProfile(distance: number, halfWidth: number): number {
   return 1 - smoothstep(inner, outer, distance)
 }
 
-/**
- * Height of the bed at a point on the centreline.
- *
- * Exported because the water ribbon needs it, and because deriving the water
- * surface from anything else is how a ribbon ends up floating above its
- * channel.
- */
 /** Floor of the broad hollow: what the terrain is carved down to. */
 export function riverHollowY(z: number): number {
   return valleyBaselineAt(riverCenterX(z), z) - RIVER.broadDepth
@@ -82,7 +71,6 @@ export function riverBedY(z: number): number {
   return riverSurfaceY(z) - riverDepth(z)
 }
 
-/** Height of the water surface at a point on the centreline. */
 /** Height of the water surface at a point on the centreline. */
 export function riverSurfaceY(z: number): number {
   return riverHollowY(z) - RIVER.waterBelowFloor

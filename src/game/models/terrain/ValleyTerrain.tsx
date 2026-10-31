@@ -31,7 +31,7 @@ import { paintValleyTerrain } from './terrainPalette'
  *
  * Steps grow with distance so triangles stay roughly square against the
  * widening arc. The meadow boundary must fall exactly on a band edge, which
- * is why 460 appears here and in `VALLEY.meadowRadius`.
+ * is why `VALLEY.meadowRadius` appears here.
  */
 const BANDS: Array<{ to: number; step: number }> = [
   { to: 60, step: 12 },

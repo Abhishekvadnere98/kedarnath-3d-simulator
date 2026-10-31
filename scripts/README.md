@@ -24,6 +24,7 @@ npm run dev -- --port 5180 --strictPort
 | `shots.mjs <outDir> [quality]` | Six fixed camera views of the scene, HUD hidden. |
 | `cloudab.mjs <outDir>` | One view, shot three times: all layers, no mist, no cloud at all. |
 | `isolate.mjs <outDir>` | Flat-colours the terrain slices so it is unambiguous which pixels are mountain, which are meadow and which are sky. |
+| `verify-trail.mjs <outDir>` | Checks the trail and the Bhim Shila: height numbers, real walks through the physics (uphill, off and on the path, every boundary, the west gate to the river), then fixed screenshots. |
 | `smoke.mjs <url> <outDir>` | Walks the game: enter, move, push into a wall, climb the stair, interact, darshan. Prints player state at each step. |
 
 ```bash

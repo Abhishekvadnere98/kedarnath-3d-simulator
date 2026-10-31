@@ -19,6 +19,7 @@
  */
 import { useEffect, useMemo } from 'react'
 import { CuboidCollider, RigidBody, TrimeshCollider } from '@react-three/rapier'
+import { gridIndices } from '@/utils/geometry'
 import { WORLD } from '@/game/config'
 import { valleyHeightAt } from './valleyHeight'
 
@@ -50,21 +51,16 @@ function buildTerrainTrimesh(): { vertices: Float32Array; indices: Uint32Array }
     }
   }
 
-  const indices: number[] = []
-  for (let j = 0; j < cells; j++) {
-    for (let i = 0; i < cells; i++) {
-      // Skip the courtyard: the flat box owns it.
-      const cx = CX - EXTENT + (i + 0.5) * step
-      const cz = CZ - EXTENT + (j + 0.5) * step
-      if (Math.abs(cx - CX) < COURTYARD_HALF_X && Math.abs(cz - CZ) < COURTYARD_HALF_Z) continue
-
-      const i0 = j * stride + i
-      const i1 = i0 + 1
-      const i2 = i0 + stride
-      const i3 = i2 + 1
-      indices.push(i0, i2, i1, i1, i2, i3)
-    }
-  }
+  // Skip cells wholly under the flat box, which owns the courtyard. Testing
+  // the whole cell matters: testing its centre left a strip up to half a cell
+  // wide along the edge of the box with no floor at all.
+  const indices = gridIndices(cells, cells, (j, i) => {
+    const cx = CX - EXTENT + (i + 0.5) * step
+    const cz = CZ - EXTENT + (j + 0.5) * step
+    const clearX = Math.abs(cx - CX) + step / 2 > COURTYARD_HALF_X
+    const clearZ = Math.abs(cz - CZ) + step / 2 > COURTYARD_HALF_Z
+    return clearX || clearZ
+  })
 
   return { vertices, indices: new Uint32Array(indices) }
 }

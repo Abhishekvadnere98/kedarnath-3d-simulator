@@ -21,10 +21,10 @@
  * the water flow and what the real valley does on its way down to Gaurikund.
  */
 import { WORLD } from '@/game/config'
+import { clamp01 } from '@/utils/math'
 
 const [CX, , CZ] = WORLD.courtyard.center
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
 export const PROFILE = {
   /** Flat out to here; matches VALLEY.flatRadius. */

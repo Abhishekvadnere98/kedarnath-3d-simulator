@@ -13,23 +13,16 @@
  * Every placement is seeded, so the scatter is identical on every run, and
  * every rock is sampled onto the terrain height function so nothing floats.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import { createRockGeometry, disposeAll } from '@/utils/geometry'
-import { rockMaterial } from '@/game/systems/materials'
 import { createRng, range } from '@/utils/random'
 import { WORLD } from '@/game/config'
 import type { QualitySettings } from '@/types/game'
-import { groundHeightAt } from './Ground'
-
-interface Placement {
-  position: THREE.Vector3
-  scale: THREE.Vector3
-  rotation: THREE.Euler
-  variant: number
-  shade: number
-}
+import { trailClearance } from '@/game/models/trail/trailPath'
+import { valleyHeightAt } from '@/game/models/terrain/valleyHeight'
+import { InstancedRocks, type RockPlacement } from '@/game/models/stone/InstancedRocks'
 
 interface ScatterSpec {
   count: number
@@ -44,9 +37,9 @@ interface ScatterSpec {
   templeClearance: number
 }
 
-function scatter(spec: ScatterSpec, variantCount: number): Placement[] {
+function scatter(spec: ScatterSpec, variantCount: number): RockPlacement[] {
   const rng = createRng(spec.seed)
-  const out: Placement[] = []
+  const out: RockPlacement[] = []
   const [cx, , cz] = WORLD.courtyard.center
 
   for (let i = 0; i < spec.count; i++) {
@@ -63,9 +56,12 @@ function scatter(spec: ScatterSpec, variantCount: number): Placement[] {
       continue
     }
 
+    // Keep the path walkable.
+    if (trailClearance(x, z) < 4 + spec.sizeMax) continue
+
     const size = range(rng, spec.sizeMin, spec.sizeMax)
     out.push({
-      position: new THREE.Vector3(x, groundHeightAt(x, z) - size * spec.bury, z),
+      position: new THREE.Vector3(x, valleyHeightAt(x, z) - size * spec.bury, z),
       scale: new THREE.Vector3(size, size * range(rng, 0.7, 1.05), size * range(rng, 0.8, 1.2)),
       rotation: new THREE.Euler(range(rng, -0.25, 0.25), rng() * Math.PI * 2, range(rng, -0.25, 0.25)),
       variant: Math.floor(rng() * variantCount) % variantCount,
@@ -74,77 +70,6 @@ function scatter(spec: ScatterSpec, variantCount: number): Placement[] {
   }
 
   return out
-}
-
-function InstancedRocks({
-  geometries,
-  placements,
-  castShadow,
-}: {
-  geometries: THREE.BufferGeometry[]
-  placements: Placement[]
-  castShadow: boolean
-}) {
-  const groups = useMemo(() => {
-    const byVariant: Placement[][] = geometries.map(() => [])
-    for (const placement of placements) byVariant[placement.variant % geometries.length].push(placement)
-    return byVariant
-  }, [geometries, placements])
-
-  return (
-    <>
-      {groups.map((group, index) => (
-        <RockBatch
-          key={index}
-          geometry={geometries[index]}
-          placements={group}
-          castShadow={castShadow}
-        />
-      ))}
-    </>
-  )
-}
-
-function RockBatch({
-  geometry,
-  placements,
-  castShadow,
-}: {
-  geometry: THREE.BufferGeometry
-  placements: Placement[]
-  castShadow: boolean
-}) {
-  const ref = useRef<THREE.InstancedMesh>(null)
-
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    if (!mesh) return
-    const dummy = new THREE.Object3D()
-    const color = new THREE.Color()
-    placements.forEach((placement, index) => {
-      dummy.position.copy(placement.position)
-      dummy.rotation.copy(placement.rotation)
-      dummy.scale.copy(placement.scale)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(index, dummy.matrix)
-      color.setScalar(placement.shade)
-      mesh.setColorAt(index, color)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }, [placements])
-
-  if (placements.length === 0) return null
-
-  return (
-    <instancedMesh
-      ref={ref}
-      args={[geometry, rockMaterial(), placements.length]}
-      castShadow={castShadow}
-      receiveShadow
-    />
-  )
 }
 
 export function Rocks({ settings }: { settings: QualitySettings }) {

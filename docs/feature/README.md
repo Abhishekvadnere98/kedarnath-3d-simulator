@@ -34,9 +34,9 @@ Status · Fidelity · Depends on
 | Feature | Status | Fidelity | Doc |
 | --- | --- | --- | --- |
 | Mandakini river | **Built** (rough) | Rough | [river.md](river.md) |
-| Kedarnath town | Planned, after the trail | Rough | [town.md](town.md) |
-| Pilgrimage trail | **Next** | Rough | [trail.md](trail.md) |
-| Bhim Shila | **Next** | Rough | [bhim-shila.md](bhim-shila.md) |
+| Kedarnath town | **Next**, when the owner picks it | Rough | [town.md](town.md) |
+| Pilgrimage trail | **Built** (rough) | Rough | [trail.md](trail.md) |
+| Bhim Shila | **Built** (rough) | Rough | [bhim-shila.md](bhim-shila.md) |
 | Bridges | Planned | — | [bridges.md](bridges.md) |
 | Pilgrim character rework | Planned | — | [character.md](character.md) |
 | GLB asset pipeline | Planned | — | [glb-pipeline.md](glb-pipeline.md) |

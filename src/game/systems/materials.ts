@@ -25,6 +25,7 @@ import {
   getPavingTextures,
   getRockTextures,
   getTempleStoneTextures,
+  getTrailStoneTextures,
   getWoodTextures,
   tiled,
   type PbrTextureSet,
@@ -157,6 +158,21 @@ export const pavingMaterial = memo(() =>
         envMapIntensity: 0.45,
       }),
       tiled(getPavingTextures(), 13),
+    ),
+  ),
+)
+
+/** The pilgrim path. Its UVs are in tiles of ground, so the texture needs no `repeat`. */
+export const trailStoneMaterial = memo(() =>
+  track(
+    applySet(
+      new THREE.MeshStandardMaterial({
+        color: '#efeae0',
+        roughness: 1,
+        metalness: 0,
+        envMapIntensity: 0.45,
+      }),
+      getTrailStoneTextures(),
     ),
   ),
 )

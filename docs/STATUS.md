@@ -24,7 +24,16 @@ Sound is deferred until later.
 
 - **River: built (rough).** See [`feature/river.md`](feature/river.md).
 - **Playable area widened to 118 m** with real terrain collision.
-- **Next: Bhim Shila, then the trail**, rough pass. Plans in [`feature/bhim-shila.md`](feature/bhim-shila.md) and [`feature/trail.md`](feature/trail.md). The town follows, chosen again later.
+- **Next: the town**, rough pass, when the owner picks it.
+
+## State at 2026-10-31
+
+- **Trail: built (rough).** About 600 m of walkable stone path climbing to the courtyard. See [`models/trail.md`](models/trail.md).
+- **Bhim Shila: built (rough).** See [`models/bhim-shila.md`](models/bhim-shila.md).
+- **The land south of the temple now falls away from it.** It used to rise, which left the temple in a hollow. Mountains and ridges are unchanged.
+- **Shared code consolidated:** `utils/math.ts`, `gridIndices` and `createGridGeometry` in `utils/geometry.ts`, `models/stone/InstancedRocks.tsx`, `models/props/Shelter.tsx`, `systems/playArea.ts`.
+- **Owner rule (2026-10-31):** low quality means low graphic detail, never low code quality. Every change is production-grade: structure, reuse, shared helpers.
+- **Not pushed.** Branch `abhishek/feat/trail-bhim-shila` is local: the first push is waiting on a GitHub sign-in on the owner's PC.
 
 ## State at end of session (2026-10-28)
 

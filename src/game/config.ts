@@ -44,6 +44,8 @@ export const WORLD = {
 
   player: {
     spawn: [4.5, 1.4, 36] as Vec3,
+    /** Well below the lowest walkable ground. Past this the player is respawned. */
+    fallLimitY: -60,
     /**
      * Initial **camera** yaw. 0 places the camera behind the player looking
      * down -Z, straight at the temple facade. The body's own facing is this

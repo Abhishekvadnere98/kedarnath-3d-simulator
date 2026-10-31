@@ -27,13 +27,8 @@ import * as THREE from 'three'
 import { fbm2, noise2 } from '@/utils/noise'
 import { VALLEY, VALLEY_CENTER } from './valleyHeight'
 import { RIVER, riverCenterX, riverHalfWidth, riverStrength } from '@/game/models/river/riverPath'
+import { clamp01, mix, smoothstep } from '@/utils/math'
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const mix = (a: number, b: number, t: number) => a + (b - a) * t
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = clamp01((x - edge0) / (edge1 - edge0))
-  return t * t * (3 - 2 * t)
-}
 
 type RGB = readonly [number, number, number]
 

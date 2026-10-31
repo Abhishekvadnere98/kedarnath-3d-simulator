@@ -15,6 +15,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { createGridGeometry } from '@/utils/geometry'
 import { riverWaterMaterial } from '@/game/systems/materials'
 import { riverSurfaceY } from './riverCarve'
 import { RIVER, riverCenterX, riverHalfWidth } from './riverPath'
@@ -52,26 +53,7 @@ function buildRibbon(): THREE.BufferGeometry {
     }
   }
 
-  const stride = COLUMNS + 1
-  const index: number[] = []
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < COLUMNS; c++) {
-      const i0 = r * stride + c
-      const i1 = i0 + 1
-      const i2 = i0 + stride
-      const i3 = i2 + 1
-      // Wound so the face points +Y, the same trap the terrain grid hit.
-      index.push(i0, i2, i1, i1, i2, i3)
-    }
-  }
-
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-  geo.setIndex(index)
-  geo.computeVertexNormals()
-  geo.computeBoundingSphere()
-  return geo
+  return createGridGeometry(positions, uvs, rows, COLUMNS)
 }
 
 export function RiverWater() {

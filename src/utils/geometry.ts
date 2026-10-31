@@ -229,6 +229,49 @@ export function createRockGeometry(radius: number, options: RockOptions = {}): T
 }
 
 /**
+ * Triangle indices for a grid of quads, `rows` by `columns`.
+ *
+ * Vertices run column by column within a row. Wound to face +Y when rows
+ * advance along +Z and columns along +X, the trap the terrain grid first hit.
+ * `keep` can leave holes in the grid.
+ */
+export function gridIndices(
+  rows: number,
+  columns: number,
+  keep?: (row: number, column: number) => boolean,
+): number[] {
+  const stride = columns + 1
+  const index: number[] = []
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < columns; c++) {
+      if (keep && !keep(r, c)) continue
+      const i0 = r * stride + c
+      const i1 = i0 + 1
+      const i2 = i0 + stride
+      const i3 = i2 + 1
+      index.push(i0, i2, i1, i1, i2, i3)
+    }
+  }
+  return index
+}
+
+/** A mesh from a grid of vertices. See `gridIndices` for the layout. */
+export function createGridGeometry(
+  positions: number[],
+  uvs: number[],
+  rows: number,
+  columns: number,
+): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geo.setIndex(gridIndices(rows, columns))
+  geo.computeVertexNormals()
+  geo.computeBoundingSphere()
+  return geo
+}
+
+/**
  * A square heightfield patch.
  *
  * Used for the ground immediately around the courtyard and - at a much larger
